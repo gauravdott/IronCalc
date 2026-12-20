@@ -107,8 +107,25 @@ The component has these properties:
 | `canEdit` | When `false`, the widget has no toolbar, the formula bar is read-only and edits are blocked. The default is `true`. |
 | `themeVariables` | The colors of the widget. The package exports `darkThemeVariables` for the dark theme. |
 | `rootContainer` | The element that receives the theme. The default is `document.body`. |
+| `highlightedRanges` | Ranges to outline, see [Outlining Ranges](#outlining-ranges). |
 
 A reference to the component gives you `setLanguage(language)` to change the language, see [Languages](/features/languages), and `workbook`, with the actions of the open workbook.
+
+### Outlining Ranges
+
+To draw attention to some cells, for example the ranges your product found or uses, pass them in `highlightedRanges`. Each range is outlined on its own sheet with a dashed border and a light fill of its color, as the ranges of a formula being edited are:
+
+```tsx
+<IronCalc
+  model={model}
+  highlightedRanges={[
+    // B4:G20 on the first sheet
+    { sheet: 0, rowStart: 4, rowEnd: 20, columnStart: 2, columnEnd: 7, color: "#1A73E8" },
+  ]}
+/>
+```
+
+`sheet` is the index of the sheet, starting at 0, and rows and columns start at 1, with `rowStart` not after `rowEnd` and `columnStart` not after `columnEnd`. `color` is a hex color. The outlines stay when the sheet scrolls and when another sheet is selected, and the widget redraws them when the list changes.
 
 ::: info
 The widget has no File or View menu, and it does not open or save files by itself. Your product decides how workbooks are loaded and saved.

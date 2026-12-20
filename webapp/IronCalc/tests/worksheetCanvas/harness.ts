@@ -12,7 +12,10 @@ import {
   headerRowHeight,
 } from "../../src/components/WorksheetCanvas/constants";
 import type WorksheetCanvas from "../../src/components/WorksheetCanvas/worksheetCanvas";
-import { WorkbookState } from "../../src/components/workbookState";
+import {
+  type ActiveRange,
+  WorkbookState,
+} from "../../src/components/workbookState";
 import { FakeCanvasElement, FakeElement, installDomGlobals } from "./fakeDom";
 
 // Rendered at 2x, like a retina display: crisper screenshots to review
@@ -55,6 +58,8 @@ export interface RenderOptions {
   // The screen's density (2 by default, like a retina display)
   devicePixelRatio?: number;
   themeVars?: Record<string, string>;
+  // Ranges the host application outlines
+  highlightedRanges?: ActiveRange[];
 }
 
 // Builds the WorksheetCanvas for `model` and renders one frame. Returns the
@@ -108,6 +113,7 @@ export async function renderWorksheet(
     onRowHeightChanges: () => {},
     linkTooltipCell: null,
     refresh: () => {},
+    highlightedRanges: options.highlightedRanges,
   });
   worksheet.renderSheet();
   return { canvas, worksheet };
