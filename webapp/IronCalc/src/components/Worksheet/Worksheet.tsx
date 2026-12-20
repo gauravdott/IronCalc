@@ -21,7 +21,7 @@ import {
   LAST_ROW,
 } from "../WorksheetCanvas/constants";
 import WorksheetCanvas from "../WorksheetCanvas/worksheetCanvas";
-import type { WorkbookState } from "../workbookState";
+import type { ActiveRange, WorkbookState } from "../workbookState";
 import CellContextMenu from "./ContextMenus/Cell";
 import ColumnHeaderContextMenu from "./ContextMenus/ColumnHeader";
 import RowHeaderContextMenu from "./ContextMenus/RowHeader";
@@ -53,6 +53,8 @@ const Worksheet = forwardRef(
       // Whether the column and row headers have resize handles (false in a
       // read-only workbook)
       canResize: boolean;
+      // Ranges the host application outlines (see `IronCalc`)
+      highlightedRanges?: ActiveRange[];
       // Shared with the toolbar, the keyboard and the host application
       actions: WorkbookActions;
       onEditLink?: (row: number, column: number) => void;
@@ -400,6 +402,7 @@ const Worksheet = forwardRef(
         },
         refresh,
         canResize: props.canResize,
+        highlightedRanges: props.highlightedRanges,
       });
       // The engine's own scrolling (page up / down, ...) works in the
       // scrolling pane

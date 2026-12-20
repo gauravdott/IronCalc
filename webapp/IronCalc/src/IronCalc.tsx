@@ -9,7 +9,7 @@ import {
 import { I18nextProvider } from "react-i18next";
 import Workbook from "./components/Workbook/Workbook.tsx";
 import type { WorkbookActions } from "./components/Workbook/workbookActions";
-import { WorkbookState } from "./components/workbookState.ts";
+import { type ActiveRange, WorkbookState } from "./components/workbookState.ts";
 import i18n from "./i18n";
 import "./theme/theme.css";
 import "./index.css";
@@ -25,6 +25,13 @@ interface IronCalcProperties {
   rootContainer?: HTMLElement | null;
   /** When false, renders without the toolbar, the formula bar is read-only and all edits are blocked. */
   canEdit?: boolean;
+  /**
+   * Ranges outlined on their own sheets with a dashed border and a light fill
+   * of their color, as the ranges of a formula being edited are. They stay
+   * through scrolling and sheet switches, and the sheet is redrawn when the
+   * list changes.
+   */
+  highlightedRanges?: ActiveRange[];
 }
 
 export interface IronCalcHandle {
@@ -33,7 +40,10 @@ export interface IronCalcHandle {
 }
 
 const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
-  ({ themeVariables, model, rootContainer, canEdit = true }, ref) => {
+  (
+    { themeVariables, model, rootContainer, canEdit = true, highlightedRanges },
+    ref,
+  ) => {
     const root = rootContainer ?? document.body;
     const workbookRef = useRef<WorkbookActions>(null);
     useEffect(() => {
@@ -73,6 +83,7 @@ const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
             model={model}
             workbookState={new WorkbookState()}
             canEdit={canEdit}
+            highlightedRanges={highlightedRanges}
           />
         </I18nextProvider>
       </div>

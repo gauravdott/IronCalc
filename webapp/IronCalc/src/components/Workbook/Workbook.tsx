@@ -40,6 +40,7 @@ import Worksheet from "../Worksheet/Worksheet";
 import { LAST_COLUMN, LAST_ROW } from "../WorksheetCanvas/constants";
 import type WorksheetCanvas from "../WorksheetCanvas/worksheetCanvas";
 import {
+  type ActiveRange,
   type WorkbookState,
   zoomInLevel,
   zoomOutLevel,
@@ -66,6 +67,8 @@ interface WorkbookProperties {
   workbookState: WorkbookState;
   /** When false, the toolbar is hidden, the formula bar is read-only and all edits are blocked. */
   canEdit?: boolean;
+  /** Ranges the host application outlines (see `IronCalc`) */
+  highlightedRanges?: ActiveRange[];
 }
 
 // The ref exposes the `WorkbookActions` so the host application can drive
@@ -74,7 +77,7 @@ const Workbook = (
   props: WorkbookProperties,
   ref: ForwardedRef<WorkbookActions>,
 ) => {
-  const { model, workbookState, canEdit = true } = props;
+  const { model, workbookState, canEdit = true, highlightedRanges } = props;
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const worksheetRef = useRef<{
@@ -1268,6 +1271,7 @@ const Workbook = (
           ref={worksheetRef}
           canEdit={canEdit && canEditFormula}
           canResize={canEdit}
+          highlightedRanges={highlightedRanges}
           actions={actions}
           onAutoFilterButton={
             canEdit

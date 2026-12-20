@@ -10,7 +10,7 @@ import { darkThemeVariables } from "../../theme/theme";
 import { isLightColor } from "../ColorPicker/util";
 import { getColor } from "../Editor/util";
 import type { Cell } from "../types";
-import type { WorkbookState } from "../workbookState";
+import type { ActiveRange, WorkbookState } from "../workbookState";
 import { AutoFilterLayer } from "./autoFilter";
 import type { AutoFilterButton } from "./autoFilterButtons";
 import { Axis } from "./axis";
@@ -79,6 +79,9 @@ export interface CanvasSettings {
   // read-only workbook keeps its column widths and row heights. True by
   // default.
   canResize?: boolean;
+  // Ranges the host application outlines, drawn like the ranges of a formula
+  // being edited
+  highlightedRanges?: ActiveRange[];
 }
 
 // Read at each use, not once at module load: browser zoom changes the ratio,
@@ -179,6 +182,7 @@ export default class WorksheetCanvas {
   refresh: () => void;
 
   canResize: boolean;
+  highlightedRanges: ActiveRange[];
 
   cells: TextProperties[];
   spills: Map<string, number>;
@@ -278,6 +282,7 @@ export default class WorksheetCanvas {
     this.onRowHeightChanges = options.onRowHeightChanges;
     this.onAutofillError = options.onAutofillError;
     this.canResize = options.canResize ?? true;
+    this.highlightedRanges = options.highlightedRanges ?? [];
     this.resetHeaders();
     this.cellOutlineHandle = attachOutlineHandle(this);
 
@@ -2954,6 +2959,8 @@ export default class WorksheetCanvas {
         },
       ]);
     }
+    // The ranges of the host application go under the ones of the formula
+    activeRanges = this.highlightedRanges.concat(activeRanges);
     const selectedSheet = this.selectedSheet();
     const activeRangesCount = activeRanges.length;
     for (let rangeIndex = 0; rangeIndex < activeRangesCount; rangeIndex += 1) {

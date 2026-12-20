@@ -41,7 +41,10 @@ export interface Area {
   columnEnd: number;
 }
 
-// Active ranges are ranges in the sheet that are highlighted when editing a formula
+// Active ranges are ranges in the sheet that are highlighted: the ranges of a
+// formula being edited, and the ranges the host application passes to the
+// IronCalc component (`highlightedRanges`). `sheet` is the index of the sheet,
+// rows and columns start at 1, and `color` is a hex color such as "#1A73E8".
 export interface ActiveRange {
   sheet: number;
   rowStart: number;

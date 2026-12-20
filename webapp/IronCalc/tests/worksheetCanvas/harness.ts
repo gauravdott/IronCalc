@@ -12,7 +12,10 @@ import {
   headerRowHeight,
 } from "../../src/components/WorksheetCanvas/constants";
 import type WorksheetCanvas from "../../src/components/WorksheetCanvas/worksheetCanvas";
-import { WorkbookState } from "../../src/components/workbookState";
+import {
+  type ActiveRange,
+  WorkbookState,
+} from "../../src/components/workbookState";
 import { FakeCanvasElement, FakeElement, installDomGlobals } from "./fakeDom";
 
 // Rendered at 2x, like a retina display: crisper screenshots to review
@@ -57,6 +60,8 @@ export interface RenderOptions {
   themeVars?: Record<string, string>;
   // Whether the headers get resize handles (true by default)
   canResize?: boolean;
+  // Ranges the host application outlines
+  highlightedRanges?: ActiveRange[];
 }
 
 // Builds the WorksheetCanvas for `model` and renders one frame. Returns the
@@ -111,6 +116,7 @@ export async function renderWorksheet(
     linkTooltipCell: null,
     refresh: () => {},
     canResize: options.canResize,
+    highlightedRanges: options.highlightedRanges,
   });
   worksheet.renderSheet();
   return { canvas, worksheet };
