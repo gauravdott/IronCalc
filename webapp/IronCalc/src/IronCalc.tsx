@@ -1,4 +1,4 @@
-import type { Model } from "@ironcalc/wasm";
+import type { Model, SelectedView } from "@ironcalc/wasm";
 import {
   forwardRef,
   useEffect,
@@ -32,6 +32,13 @@ interface IronCalcProperties {
    * list changes.
    */
   highlightedRanges?: ActiveRange[];
+  /**
+   * Called with the selected view (`model.getSelectedView()`) when the person
+   * using the workbook changes the selection: when a drag with the pointer
+   * ends, after a click, a key or a sheet switch. Changes the host makes to
+   * the model and then shows with `workbook.refresh()` are not reported.
+   */
+  onSelectionChanged?: (view: SelectedView) => void;
 }
 
 export interface IronCalcHandle {
@@ -41,7 +48,14 @@ export interface IronCalcHandle {
 
 const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
   (
-    { themeVariables, model, rootContainer, canEdit = true, highlightedRanges },
+    {
+      themeVariables,
+      model,
+      rootContainer,
+      canEdit = true,
+      highlightedRanges,
+      onSelectionChanged,
+    },
     ref,
   ) => {
     const root = rootContainer ?? document.body;
@@ -84,6 +98,7 @@ const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
             workbookState={new WorkbookState()}
             canEdit={canEdit}
             highlightedRanges={highlightedRanges}
+            onSelectionChanged={onSelectionChanged}
           />
         </I18nextProvider>
       </div>

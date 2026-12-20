@@ -108,6 +108,7 @@ The component has these properties:
 | `themeVariables` | The colors of the widget. The package exports `darkThemeVariables` for the dark theme. |
 | `rootContainer` | The element that receives the theme. The default is `document.body`. |
 | `highlightedRanges` | Ranges to outline, see [Outlining Ranges](#outlining-ranges). |
+| `onSelectionChanged` | Called when the selection changes, see [Following the Selection](#following-the-selection). |
 
 A reference to the component gives you `setLanguage(language)` to change the language, see [Languages](/features/languages), and `workbook`, with the actions of the open workbook.
 
@@ -126,6 +127,23 @@ To draw attention to some cells, for example the ranges your product found or us
 ```
 
 `sheet` is the index of the sheet, starting at 0, and rows and columns start at 1, with `rowStart` not after `rowEnd` and `columnStart` not after `columnEnd`. `color` is a hex color. The outlines stay when the sheet scrolls and when another sheet is selected, and the widget redraws them when the list changes.
+
+### Following the Selection
+
+To know which cells the person using the spreadsheet chose, pass `onSelectionChanged`. It receives the selected view, the object that `model.getSelectedView()` returns:
+
+```tsx
+<IronCalc
+  model={model}
+  onSelectionChanged={(view) => {
+    // view.sheet is the index of the sheet, view.range is
+    // [rowStart, columnStart, rowEnd, columnEnd]
+    console.log(view.sheet, view.range);
+  }}
+/>
+```
+
+It is called once the selection is complete: when a drag with the pointer ends, and after a click, a key or a sheet switch, but not at every cell a drag crosses. The start of a range is the cell where the drag began, so `rowStart` can be greater than `rowEnd`. When your product changes the selection itself and shows it with `workbook.refresh()`, the function is not called.
 
 ::: info
 The widget has no File or View menu, and it does not open or save files by itself. Your product decides how workbooks are loaded and saved.
