@@ -4,6 +4,7 @@ import type {
   IronCalcTheme,
   Link,
   Model,
+  SelectedView,
   WorksheetProperties,
 } from "@ironcalc/wasm";
 import { type Color, getThemeList } from "@ironcalc/wasm";
@@ -45,6 +46,7 @@ import {
   zoomOutLevel,
 } from "../workbookState";
 import useKeyboardNavigation from "./useKeyboardNavigation";
+import { useSelectionChanged } from "./useSelectionChanged";
 import type { WorkbookActions } from "./workbookActions";
 import "./workbook.css";
 import FormatPicker from "../FormatMenu/FormatPicker";
@@ -66,6 +68,8 @@ interface WorkbookProperties {
   workbookState: WorkbookState;
   /** When false, the toolbar is hidden, the formula bar is read-only and all edits are blocked. */
   canEdit?: boolean;
+  /** Called when the person using the workbook changes the selection (see `IronCalc`) */
+  onSelectionChanged?: (view: SelectedView) => void;
 }
 
 // The ref exposes the `WorkbookActions` so the host application can drive
@@ -74,13 +78,14 @@ const Workbook = (
   props: WorkbookProperties,
   ref: ForwardedRef<WorkbookActions>,
 ) => {
-  const { model, workbookState, canEdit = true } = props;
+  const { model, workbookState, canEdit = true, onSelectionChanged } = props;
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const worksheetRef = useRef<{
     getCanvas: () => WorksheetCanvas | null;
   }>(null);
   const lastClipboardJson = useRef<string | null>(null);
+  const selectionChanges = useSelectionChanged(model, onSelectionChanged);
 
   // Calling `setRedrawId((id) => id + 1);` forces a redraw
   // This is needed because `model` or `workbookState` can change without React being aware of it
@@ -508,6 +513,8 @@ const Workbook = (
   // host application (through the imperative handle)
   const actions: WorkbookActions = {
     refresh: () => {
+      // The host changed the model itself: it knows the selection
+      selectionChanges.sync();
       setRedrawId((id) => id + 1);
     },
     undo: whenEditable(onUndo),
@@ -955,6 +962,10 @@ const Workbook = (
       className={`ic-workbook-container${canEdit ? "" : " ic-workbook-container--readonly"}`}
       ref={rootRef}
       onKeyDown={onKeyDown}
+      // A selection made by dragging or with the keyboard is complete when the
+      // pointer button or the key is released
+      onPointerUp={selectionChanges.report}
+      onKeyUp={selectionChanges.report}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: This div needs to be focusable to handle keyboard events for the workbook
       tabIndex={0}
       onClick={(event: React.MouseEvent) => {
@@ -1306,6 +1317,7 @@ const Workbook = (
               model.unhideSheet(sheet);
             }
             model.setSelectedSheet(sheet);
+            selectionChanges.report();
             setRedrawId((value) => value + 1);
           }}
           onAddBlankSheet={(): void => {

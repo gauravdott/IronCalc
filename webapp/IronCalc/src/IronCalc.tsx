@@ -1,4 +1,4 @@
-import type { Model } from "@ironcalc/wasm";
+import type { Model, SelectedView } from "@ironcalc/wasm";
 import {
   forwardRef,
   useEffect,
@@ -25,6 +25,13 @@ interface IronCalcProperties {
   rootContainer?: HTMLElement | null;
   /** When false, renders without the toolbar, the formula bar is read-only and all edits are blocked. */
   canEdit?: boolean;
+  /**
+   * Called with the selected view (`model.getSelectedView()`) when the person
+   * using the workbook changes the selection: when a drag with the pointer
+   * ends, after a click, a key or a sheet switch. Changes the host makes to
+   * the model and then shows with `workbook.refresh()` are not reported.
+   */
+  onSelectionChanged?: (view: SelectedView) => void;
 }
 
 export interface IronCalcHandle {
@@ -33,7 +40,16 @@ export interface IronCalcHandle {
 }
 
 const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
-  ({ themeVariables, model, rootContainer, canEdit = true }, ref) => {
+  (
+    {
+      themeVariables,
+      model,
+      rootContainer,
+      canEdit = true,
+      onSelectionChanged,
+    },
+    ref,
+  ) => {
     const root = rootContainer ?? document.body;
     const workbookRef = useRef<WorkbookActions>(null);
     useEffect(() => {
@@ -73,6 +89,7 @@ const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
             model={model}
             workbookState={new WorkbookState()}
             canEdit={canEdit}
+            onSelectionChanged={onSelectionChanged}
           />
         </I18nextProvider>
       </div>
