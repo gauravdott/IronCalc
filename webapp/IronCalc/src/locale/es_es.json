@@ -274,6 +274,8 @@
     "error_paste_merged": "El área pegada no puede cubrir parte de una celda combinada."
   },
   "formula_bar": {
+    "cell_editor": "Editar celda",
+    "label": "Barra de fórmulas",
     "manage_named_ranges": "Gestionar rangos con nombre"
   },
   "link_dialog": {
@@ -423,7 +425,8 @@
   },
   "navigation": {
     "add_sheet": "Añadir hoja",
-    "sheet_list": "Lista de hojas"
+    "sheet_list": "Lista de hojas",
+    "sheet_tabs": "Hojas"
   },
   "num_fmt": {
     "cancel": "Cancelar",

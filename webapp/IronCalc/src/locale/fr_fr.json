@@ -274,6 +274,8 @@
     "error_paste_merged": "La zone collée ne peut pas couvrir une partie d'une cellule fusionnée."
   },
   "formula_bar": {
+    "cell_editor": "Modifier la cellule",
+    "label": "Barre de formule",
     "manage_named_ranges": "Gérer les plages nommées"
   },
   "link_dialog": {
@@ -423,7 +425,8 @@
   },
   "navigation": {
     "add_sheet": "Ajouter une feuille",
-    "sheet_list": "Liste des feuilles"
+    "sheet_list": "Liste des feuilles",
+    "sheet_tabs": "Feuilles"
   },
   "num_fmt": {
     "cancel": "Annuler",

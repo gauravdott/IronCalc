@@ -274,6 +274,8 @@
     "error_paste_merged": "The pasted area cannot cover part of a merged cell."
   },
   "formula_bar": {
+    "cell_editor": "Edit cell",
+    "label": "Formula bar",
     "manage_named_ranges": "Manage Named Ranges"
   },
   "link_dialog": {
@@ -423,7 +425,8 @@
   },
   "navigation": {
     "add_sheet": "Add sheet",
-    "sheet_list": "Sheet list"
+    "sheet_list": "Sheet list",
+    "sheet_tabs": "Sheets"
   },
   "num_fmt": {
     "cancel": "Cancel",

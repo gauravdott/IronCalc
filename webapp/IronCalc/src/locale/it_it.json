@@ -274,6 +274,8 @@
     "error_paste_merged": "L'area incollata non può coprire parte di una cella unita."
   },
   "formula_bar": {
+    "cell_editor": "Modifica cella",
+    "label": "Barra della formula",
     "manage_named_ranges": "Gestisci intervalli denominati"
   },
   "link_dialog": {
@@ -423,7 +425,8 @@
   },
   "navigation": {
     "add_sheet": "Aggiungi foglio",
-    "sheet_list": "Elenco fogli"
+    "sheet_list": "Elenco fogli",
+    "sheet_tabs": "Fogli"
   },
   "num_fmt": {
     "cancel": "Annulla",

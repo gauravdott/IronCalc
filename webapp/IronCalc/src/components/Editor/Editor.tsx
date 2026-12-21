@@ -367,6 +367,11 @@ const Editor = (options: EditorOptions) => {
         </div>
         <textarea
           ref={textareaRef}
+          aria-label={
+            type === "formula-bar"
+              ? t("formula_bar.label")
+              : t("formula_bar.cell_editor")
+          }
           rows={1}
           style={{
             ...commonCSS,

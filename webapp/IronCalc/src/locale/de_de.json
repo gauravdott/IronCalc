@@ -274,6 +274,8 @@
     "error_paste_merged": "Der eingefügte Bereich kann eine verbundene Zelle nicht teilweise abdecken."
   },
   "formula_bar": {
+    "cell_editor": "Zelle bearbeiten",
+    "label": "Bearbeitungsleiste",
     "manage_named_ranges": "Benannte Bereiche verwalten"
   },
   "link_dialog": {
@@ -423,7 +425,8 @@
   },
   "navigation": {
     "add_sheet": "Tabellenblatt hinzufügen",
-    "sheet_list": "Tabellenblattliste"
+    "sheet_list": "Tabellenblattliste",
+    "sheet_tabs": "Tabellenblätter"
   },
   "num_fmt": {
     "cancel": "Abbrechen",

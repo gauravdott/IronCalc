@@ -75,7 +75,11 @@ function SheetTabBar(props: SheetTabBarProps) {
       </div>
       <div className="ic-sheet-tab-bar-vertical-divider" />
       <div className="ic-sheet-tab-bar-sheets">
-        <div className="ic-sheet-tab-bar-sheet-inner">
+        <div
+          className="ic-sheet-tab-bar-sheet-inner"
+          role="tablist"
+          aria-label={t("navigation.sheet_tabs")}
+        >
           {nonHiddenSheets.map((tab) => (
             <SheetTab
               key={tab.sheetId}
