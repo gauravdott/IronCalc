@@ -40,6 +40,13 @@ interface IronCalcProperties {
    * the model and then shows with `workbook.refresh()` are not reported.
    */
   onSelectionChanged?: (view: SelectedView) => void;
+  /**
+   * When false, the workbook doesn't take the keyboard focus until the person
+   * using it moves there, for a page that holds more than the workbook.
+   */
+  autoFocus?: boolean;
+  /** The name of the workbook for a screen reader. */
+  label?: string;
 }
 
 export interface IronCalcHandle {
@@ -56,6 +63,8 @@ const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
       canEdit = true,
       highlightedRanges,
       onSelectionChanged,
+      autoFocus = true,
+      label,
     },
     ref,
   ) => {
@@ -103,6 +112,8 @@ const IronCalc = forwardRef<IronCalcHandle, IronCalcProperties>(
             canEdit={canEdit}
             highlightedRanges={highlightedRanges}
             onSelectionChanged={onSelectionChanged}
+            autoFocus={autoFocus}
+            label={label}
           />
         </I18nextProvider>
       </div>

@@ -73,6 +73,8 @@ interface WorkbookProperties {
   highlightedRanges?: ActiveRange[];
   /** Called when the person using the workbook changes the selection (see `IronCalc`) */
   onSelectionChanged?: (view: SelectedView) => void;
+  autoFocus?: boolean;
+  label?: string;
 }
 
 // The ref exposes the `WorkbookActions` so the host application can drive
@@ -87,9 +89,13 @@ const Workbook = (
     canEdit = true,
     highlightedRanges,
     onSelectionChanged,
+    autoFocus = true,
+    label,
   } = props;
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  // Whether the person using the workbook moved the focus into it and not out
+  const hasFocus = useRef(false);
   const worksheetRef = useRef<{
     getCanvas: () => WorksheetCanvas | null;
   }>(null);
@@ -874,10 +880,15 @@ const Workbook = (
   // take the focus from somewhere else though: a render caused from the
   // outside (the host re-rendering or repainting after an external change)
   // would otherwise interrupt whatever the user is doing there, for instance
-  // typing in another widget or in the host's own inputs.
+  // typing in another widget or in the host's own inputs. Without autoFocus it
+  // only gets back a focus it had: an element of the host's that had it can be
+  // gone, which leaves the focus on the body too.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || workbookState.getEditingCell()) {
+      return;
+    }
+    if (!autoFocus && !hasFocus.current) {
       return;
     }
     const active = document.activeElement;
@@ -966,10 +977,20 @@ const Workbook = (
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: This div needs to be focusable to handle keyboard events for the workbook
     <div
       className={`ic-workbook-container${canEdit ? "" : " ic-workbook-container--readonly"}`}
       ref={rootRef}
+      // An application, so that a screen reader passes the arrow keys on
+      role="application"
+      aria-label={label}
+      onFocus={() => {
+        hasFocus.current = true;
+      }}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // The focus of an element that is removed, such as a closed menu's,
+        // is lost without this event
+        hasFocus.current = currentTarget.contains(relatedTarget);
+      }}
       onKeyDown={onKeyDown}
       // A selection made by dragging or with the keyboard is complete when the
       // pointer button or the key is released
