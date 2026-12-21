@@ -95,3 +95,20 @@ test("without highlighted ranges nothing is outlined", async () => {
   const { canvas, worksheet } = await renderWorksheet(model);
   expect(isTinted(canvas, worksheet, 2, 2)).toBe(false);
 });
+
+test("the outline has the range's own color on a screen of one pixel per dot", async () => {
+  const model = await newModel();
+  const { canvas, worksheet } = await renderWorksheet(model, {
+    highlightedRanges,
+    devicePixelRatio: 1,
+  });
+  // Along the left edge of the range, over a few of its dashes
+  const [x, y] = worksheet.getCoordinatesByCell(4, 2);
+  const { data } = canvas
+    .getContext("2d")
+    .getImageData(Math.round(x) - 1, Math.round(y), 1, 20);
+  const reds = Array.from({ length: 20 }, (_, i) =>
+    data.slice(4 * i, 4 * i + 3),
+  );
+  expect(reds.some(([r, g, b]) => r > 240 && g < 60 && b < 60)).toBe(true);
+});

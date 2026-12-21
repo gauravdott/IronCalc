@@ -2948,7 +2948,6 @@ export default class WorksheetCanvas {
     let activeRanges = this.workbookState.getActiveRanges();
     const ctx = this.ctx;
     this.clipToCells();
-    ctx.setLineDash([2, 2]);
     const referencedRange =
       this.workbookState.getEditingCell()?.referencedRange || null;
     if (referencedRange) {
@@ -2972,7 +2971,12 @@ export default class WorksheetCanvas {
       const outline = this.getOutlineRect(range, topLeftCell, bottomRightCell);
       if (outline) {
         ctx.strokeStyle = range.color;
-        ctx.lineWidth = 1;
+        // A line one pixel wide lies across two pixels, each at half the
+        // color. The host's ranges stay in view with nothing being edited, so
+        // they get a line that keeps its color.
+        const isOfHost = rangeIndex < this.highlightedRanges.length;
+        ctx.lineWidth = isOfHost ? 2 : 1;
+        ctx.setLineDash(isOfHost ? [4, 3] : [2, 2]);
         ctx.strokeRect(...outline);
         ctx.fillStyle = hexToRGBA10Percent(range.color);
         ctx.fillRect(...outline);
